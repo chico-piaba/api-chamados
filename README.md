@@ -4,7 +4,7 @@
 
 ## Objetivo
 
-Estrutura inicial de uma API de chamados de suporte desenvolvida com Flask, reproduzindo a videoaula "Criando a primeira API com Flask". Nesta etapa, a API possui apenas a rota inicial `GET /`, que confirma que o serviço está em funcionamento.
+API de chamados de suporte desenvolvida com Flask. Permite cadastrar, listar e consultar chamados por identificador. Os dados ficam em memória (listas e dicionários Python), portanto são apagados quando o servidor é reiniciado.
 
 ## Requisitos
 
@@ -30,22 +30,75 @@ A aplicação ficará disponível em `http://localhost:5000/` (no Codespaces, pe
 
 > No macOS, a porta 5000 costuma estar ocupada pelo AirPlay Receiver. Nesse caso, use outra porta (por exemplo, `--port=5001`) ou desative o AirPlay Receiver nos Ajustes do Sistema.
 
-## Rota inicial
+## Endpoints
 
-Acesse `http://localhost:5000/` pelo navegador ou pelo terminal:
+| Método | Rota | Descrição | Sucesso |
+|--------|------|-----------|---------|
+| GET | `/` | Verifica se a API está em funcionamento | 200 |
+| POST | `/chamados` | Cadastra um chamado | 201 |
+| GET | `/chamados` | Lista todos os chamados | 200 |
+| GET | `/chamados/<id>` | Consulta um chamado pelo identificador | 200 (ou 404) |
+
+Todas as respostas são em JSON (`Content-Type: application/json`).
+
+### GET /
 
 ```bash
 curl -i http://localhost:5000/
 ```
 
-Resposta esperada:
-
-- Status: `200 OK`
-- Cabeçalho: `Content-Type: application/json`
-- Corpo:
-
 ```json
 {
   "mensagem": "API de chamados em funcionamento"
+}
+```
+
+### POST /chamados — exemplo de cadastro
+
+```bash
+curl -i -X POST http://localhost:5000/chamados \
+  -H "Content-Type: application/json" \
+  -d '{
+    "titulo": "Impressora sem conexão",
+    "descricao": "A impressora do laboratório não aparece na rede.",
+    "solicitante": "Ana",
+    "prioridade": "media"
+  }'
+```
+
+Resposta (`201 Created`): o chamado criado, com `id` gerado automaticamente e `status` inicial `aberto`.
+
+```json
+{
+  "id": 1,
+  "titulo": "Impressora sem conexão",
+  "descricao": "A impressora do laboratório não aparece na rede.",
+  "solicitante": "Ana",
+  "prioridade": "media",
+  "status": "aberto"
+}
+```
+
+### GET /chamados
+
+```bash
+curl -i http://localhost:5000/chamados
+```
+
+Resposta (`200 OK`): array com todos os chamados cadastrados. Sem chamados, retorna `[]`.
+
+### GET /chamados/{id}
+
+```bash
+curl -i http://localhost:5000/chamados/1
+```
+
+Resposta (`200 OK`): os dados do chamado com o `id` informado.
+
+Se o chamado não existir (`404 Not Found`):
+
+```json
+{
+  "mensagem": "Chamado não encontrado"
 }
 ```
